@@ -354,3 +354,5 @@ body.on-page #dashboard,body.on-page footer{visibility:hidden}
   .hero-map .bd{stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:none!important}
   .hero-map .hg,.hero-map .pt>*,.hero-map .ft>*,.hero-map .ft-label,.hero-map .hero-map-foot{opacity:1!important;animation:none!important}
 }
+/* Legenda titik pada peta halaman awal */
+.hero-legend .sw.dot{width:11px;height:11px;border-radius:50%}
