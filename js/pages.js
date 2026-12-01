@@ -146,7 +146,7 @@ const Pages = (() => {
     const crit = CONFIG.criteria, tot = crit.reduce((s, c) => s + c.weight, 0);
     const pct = v => (v / tot * 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
     $('heroLegend').innerHTML = CONFIG.classes.slice().reverse().map(c => `<li><span class="sw" style="background:${c.color}"></span>${c.k} ${esc(c.label)}</li>`).join('')
-      + [['fakultas', 'Tujuan kampus'], ['akomodasi', 'Kost dan penginapan']].map(([k, t]) => `<li><span class="sw dot" style="background:${CONFIG.layers[k].color}"></span>${t}</li>`).join('');
+      + [['akomodasi', 'Kost dan penginapan']].map(([k, t]) => `<li><span class="sw dot" style="background:${CONFIG.layers[k].color}"></span>${t}</li>`).join('');
     $('aboutBody').innerHTML = `
       <section class="ab-sec" aria-labelledby="ab1"><div class="ab-wrap ab-split">
         <div class="ab-text"><p class="eyebrow">Tentang</p><h1 id="ab1">Tentang Sinduadi Spatial</h1>
@@ -184,15 +184,6 @@ const Pages = (() => {
       const animate = !reduced();
       if (animate) fig.classList.add('anim');
       box.innerHTML = svg;
-      // Label tujuan sebagai teks HTML di atas penanda (ukuran huruf tetap, tidak ikut mengecil bersama SVG).
-      const ft = box.querySelector('.ft'), dot = ft && ft.querySelector('circle'), vb = box.querySelector('svg').viewBox.baseVal;
-      if (dot && vb && vb.width) {
-        const lab = document.createElement('span');
-        lab.className = 'ft-label ' + (ft.dataset.side === 'left' ? 'to-left' : 'to-right'); lab.textContent = ft.dataset.label; lab.setAttribute('aria-hidden', 'true');
-        lab.style.left = (dot.cx.baseVal.value / vb.width * 100) + '%'; lab.style.top = (dot.cy.baseVal.value / vb.height * 100) + '%';
-        lab.style.setProperty('--d', getComputedStyle(ft).getPropertyValue('--d'));
-        box.appendChild(lab);
-      }
       if (!animate) return;
       // Setelah legenda tampil, animasi dilepas dan peta tetap di kondisi akhir (tidak diputar ulang saat halaman dibuka lagi).
       fig.querySelector('.hero-map-foot').addEventListener('animationend', settleHeroMap, { once: true });
