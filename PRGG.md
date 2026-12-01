@@ -23,15 +23,17 @@ Berkas ini adalah konteks proyek untuk Claude Code. Baca seluruhnya sebelum meng
 | `js/scoring.js` | Persentil, skor, kelas. Tanpa DOM, bisa diuji di Node |
 | `js/map.js` | Leaflet: basemap, grid, titik, legenda, rute |
 | `js/app.js` | Pemuatan data, validasi, filter, ranking, detail, pop-up, rute |
-| `js/pages.js` | Halaman awal, onboarding Panduan, Tentang, FAQ |
+| `js/pages.js` | Halaman awal, tur Panduan (Driver.js), Tentang, FAQ |
 | `js/crs.js` | Konversi UTM ke lon/lat bila data diekspor ulang dalam EPSG:32749 |
 | `lib/leaflet/` | Leaflet 1.9.4 lokal |
+| `lib/driver/` | Driver.js 1.14.0 lokal (lisensi MIT, `LICENSE`) untuk tur Panduan. Hanya `driver.js.iife.js` dan `driver.css` dari paket npm. Dimuat dinamis saat tur dimulai, tidak saat halaman dibuka |
 | `data/grid.geojson`, `data/batas.geojson`, `data/akomodasi.geojson`, `data/fakultas.geojson` | Data utama, EPSG:4326 |
 | `data/fasum/` | `halte`, `minimarket`, `kesehatan`, `laundry`, `rumah_ibadah`, `fotokopi` (.geojson) |
 | `data/od_matrix/` | `centroid_to_faculty.csv`, `centroid_to_stop.csv`, `centroid_to_mart.csv`, `centroid_to_health.csv` dipakai skor. `centroid_to_laundry.csv` dan `centroid_to_religion.csv` tidak dipakai oleh `config.js` dan tidak ada di laporan |
 | `data/routes/` | `TP-001.geojson` sampai `TP-020.geojson` dipakai. `rute_kos_fakultas.geojson` adalah sisa SIMULASI v3 dan harus dihapus |
 | `data/foto/` | Saat ini berisi 105 foto asli (sekitar 78 MB, belum dioptimasi). Lihat bagian Foto kost |
-| `tools/` | `export_data.py`, `routes.py`, `test_scoring.js`, `acuan_tahap9.csv`, `validasi_rute_vs_qneat3.csv`, `cek_id_halte.csv` |
+| `tools/` | `export_data.py`, `routes.py`, `test_scoring.js`, `acuan_tahap9.csv`, `validasi_rute_vs_qneat3.csv`, `cek_id_halte.csv`, `optimasi_foto.py`, `buat_peta_awal.js` |
+| `img/peta-awal.svg` | Peta beranimasi halaman awal, dibuat oleh `tools/buat_peta_awal.js`. Jangan diedit manual |
 | `vercel.json` | Belum ada. Opsional untuk header cache. Tidak boleh berisi build command |
 
 ## Kontrak data (jangan ubah nama kolom tanpa mengubah `config.js`)
@@ -44,6 +46,12 @@ Berkas ini adalah konteks proyek untuk Claude Code. Baca seluruhnya sebelum meng
 - `data/od_matrix/centroid_to_faculty.csv`: `origin_id,destination_id,total_cost,jarak_m`. total_cost dalam menit, 85.700 baris.
 - `data/od_matrix/centroid_to_{stop,mart,health}.csv`: fasilitas terdekat per grid, total_cost dalam meter.
 - `data/routes/TP-0xx.geojson`: rute tercepat 137 kost ke satu tujuan. Kolom `id_kos`, `faculty_id`, `waktu_menit`, `panjang_rute_m`, `jarak_terpendek_m`. Dimuat saat dibutuhkan.
+
+## Peta halaman awal
+
+- `img/peta-awal.svg` dibuat oleh `node tools/buat_peta_awal.js .` dari `data/grid.geojson`, `data/batas.geojson`, `data/akomodasi.geojson`, `data/fakultas.geojson`, dan OD Matrix, memakai `js/scoring.js` dengan bobot AHP bawaan. Tujuan contohnya Fakultas Teknik (`CONFIG.heroMap.facultyName`). Peta hanya menampilkan batas, grid, dan titik kost dan penginapan. Titik tujuan kampus sengaja tidak digambar karena sebagian berada di luar grid dan batas administrasi.
+- **Jalankan ulang `tools/buat_peta_awal.js` setiap kali data grid, akomodasi, atau OD diperbarui**, lalu commit SVG hasilnya. Bila skrip melaporkan tinggi SVG berubah, samakan `CONFIG.heroMap.height` di `js/config.js` dan `aspect-ratio` elemen `#heroSvg` di `index.html`.
+- Animasi peta (batas, grid, titik, legenda) diatur oleh `css/style.css` dan `CONFIG.heroMap`. Tanpa tile, basemap, atau jaringan jalan.
 
 ## Metode skor (JANGAN diubah tanpa persetujuan pemilik repo)
 
@@ -129,7 +137,7 @@ Buka `http://localhost:8000`. Lencana status harus "Data OK" dan Console tanpa e
 4. Filter fasilitas kost belum ada karena data fasilitas di dalam kost belum dikumpulkan. Jangan mengarang data.
 5. `favicon` belum ada (404 di Console).
 6. Basemap masih CARTO, harus diganti OSM.
-7. Tombol "Lanjut" di Panduan pernah tidak terlihat (teks putih di latar putih). Sudah diperbaiki sejak v5 lewat `.ob-btns button.primary:not(.link)`. Pastikan tidak muncul lagi.
+7. Tombol "Lanjut" di Panduan pernah tidak terlihat (teks putih di latar putih). Sejak revisi tur, Panduan memakai Driver.js dengan gaya `.tour-pop` di `css/style.css`. Pastikan tombol Sebelumnya, Selanjutnya, Lewati, dan Selesai tetap terbaca di semua langkah.
 8. Antarmuka masih mencampur "kos" dan "kost".
 9. `centroid_to_faculty.csv` sekitar 2,6 MB. Boleh dioptimalkan asalkan uji skor tetap lolos.
 

@@ -1,18 +1,7 @@
-/* Navigasi halaman, onboarding, Tentang, dan FAQ. Dashboard tetap di bawah (peta tidak dibuat ulang). */
+/* Navigasi halaman, tur Panduan (Driver.js), Tentang, dan FAQ. Dashboard tetap di bawah (peta tidak dibuat ulang). */
 const Pages = (() => {
-  const $ = id => document.getElementById(id), KEY = 'sinduadi.onboarded', R = CONFIG.research;
+  const $ = id => document.getElementById(id), KEY = 'sinduadi.tour.v2', R = CONFIG.research;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const ic = d => `<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#0F2A44" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-  const SLIDES = [
-    { t: 'Pilih Tujuan Kampus', i: ic('<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
-      x: 'Ada 20 tujuan berupa gerbang fakultas dan titik jemput di kampus UGM. Tujuan yang dipilih menentukan waktu tempuh dari setiap grid, sehingga warna peta dan peringkat ikut berubah.' },
-    { t: 'Baca Warna Grid', i: ic('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>'),
-      x: 'Grid dibagi ke lima kelas aksesibilitas. Hijau tua berarti sangat tinggi, merah bata berarti sangat rendah. Klik satu grid untuk melihat nilai tiap kriteria dan kost yang ada di dalamnya.' },
-    { t: 'Coba Bobot Sendiri', i: ic('<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>'),
-      x: 'Bobot awal berasal dari AHP penelitian. Anda boleh menggesernya, lalu tekan "Terapkan bobot". Tombol "Kembalikan bobot AHP" memulihkan bobot penelitian.' },
-    { t: 'Lihat Kost dan Rutenya', i: ic('<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'),
-      x: 'Saring kost dengan jenis dan rentang harga. Klik titiknya untuk melihat harga, foto, dan waktu tempuh ke tujuan yang dipilih. Tombol "Lihat rute" menggambar jalur tercepat di jaringan jalan.' }
-  ];
   const FAQ = [
     ['Apa itu Sinduadi Spatial?', 'Dashboard WebGIS untuk menjelajahi persebaran kost dan penginapan di Kalurahan Sinduadi serta menilai aksesibilitas kawasannya terhadap kampus UGM dan fasilitas sehari-hari.'],
     ['Apa yang dimaksud grid pada peta?', 'Grid adalah petak segi enam yang membagi wilayah studi menjadi 4.285 unit analisis. Skor dihitung dari titik pusat tiap grid, bukan dari titik kost. Kost di dalam satu grid memakai skor grid yang sama.'],
@@ -36,6 +25,7 @@ const Pages = (() => {
   const M = CONFIG.motion;
   const reduced = () => !Element.prototype.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
   let current = null, running = [];
+  let transitionDone = Promise.resolve();   // selesai saat transisi ke dashboard dan penyesuaian peta selesai
   const finishAll = () => { running.forEach(a => { try { a.finish(); } catch (e) { /* sudah selesai */ } }); running = []; };
   function mapReady() {   // ukuran peta dihitung ulang setelah transisi selesai
     if (typeof MapView === 'undefined') return;
@@ -55,7 +45,7 @@ const Pages = (() => {
       { duration: M.enter, delay: Math.round(M.pageOut * 0.8) + i * M.stagger, easing: M.easeOut, fill: 'backwards' }));
     running = [out, ...ins];
     out.finished.then(() => { welcome.classList.remove('active'); out.cancel(); }).catch(() => {});
-    Promise.all(ins.map(a => a.finished)).then(() => { running = []; mapReady(); }).catch(() => {});
+    transitionDone = Promise.all(ins.map(a => a.finished)).then(() => { running = []; mapReady(); }).catch(() => { mapReady(); });
   }
   function show(v) {
     const prev = current; current = v;
@@ -67,7 +57,9 @@ const Pages = (() => {
     document.querySelectorAll('[data-view]').forEach(a => a.classList.toggle('current', a.dataset.view === v));
     $('navLinks').classList.remove('open'); $('burger').setAttribute('aria-expanded', 'false'); window.scrollTo(0, 0);
     if (animate) welcomeToDashboard(welcome);
-    else { finishAll(); if (v === 'dashboard') mapReady(); }
+    else { finishAll(); if (v === 'dashboard') { mapReady(); transitionDone = Promise.resolve(); } }
+    if (v === 'dashboard') autoGuide();
+    if (v !== 'welcome' && prev === 'welcome') settleHero();   // animasi halaman awal hanya sekali per pemuatan halaman
   }
 
   /* ---------- Akordeon FAQ ---------- */
@@ -91,28 +83,159 @@ const Pages = (() => {
     if (open) $('faqList').querySelectorAll('.faq-q[aria-expanded="true"]').forEach(b => { if (b !== btn) setFaq(b, false); });
     setFaq(btn, open);
   }
-  let step = 0;
-  function renderStep() {
-    const s = SLIDES[step];
-    $('obIcon').innerHTML = s.i; $('obStep').textContent = `Langkah ${step + 1} dari ${SLIDES.length}`; $('obTitle').textContent = s.t; $('obText').textContent = s.x;
-    $('obDots').innerHTML = SLIDES.map((_, i) => `<i class="${i === step ? 'on' : i < step ? 'done' : ''}"></i>`).join('');
-    $('obBack').disabled = step === 0; $('obNext').textContent = step === SLIDES.length - 1 ? 'Mulai' : 'Lanjut';
+  /* Driver.js dimuat dinamis saat tur pertama kali dibutuhkan, tidak saat halaman dibuka (menjaga skor Performance).
+     CSS dipasang sebelum skrip. Hasilnya disimpan sehingga pustaka hanya diunduh sekali. */
+  let tourLib = null;
+  function loadTourLib() {
+    if (tourLib) return tourLib;
+    const L = CONFIG.tour.lib, add = (tag, attrs) => new Promise((ok, fail) => {
+      const el = Object.assign(document.createElement(tag), attrs); el.onload = ok; el.onerror = () => fail(new Error('Gagal memuat ' + (attrs.src || attrs.href)));
+      document.head.appendChild(el); });
+    tourLib = add('link', { rel: 'stylesheet', href: L.css })
+      .then(() => add('script', { src: L.js, async: true }))
+      .then(() => { if (!(window.driver && window.driver.js && window.driver.js.driver)) throw new Error('Driver.js tidak tersedia'); return window.driver.js.driver; })
+      .catch(e => { tourLib = null; throw e; });
+    return tourLib;
   }
-  let opener = null;
-  function openGuide() { opener = document.activeElement; step = 0; renderStep(); $('onboard').hidden = false; $('obNext').focus(); }
-  function closeGuide() { $('onboard').hidden = true; store.set(); show('dashboard');
-    // Fokus dikembalikan ke kontrol pertama dashboard (pemicu di halaman awal sudah tidak terlihat).
-    const back = opener && opener.offsetParent && !opener.closest('.page') ? opener : $('facultySelect'); if (back) back.focus({ preventScroll: true }); }
-  /* Tab dan Shift+Tab berputar di dalam Panduan selama Panduan terbuka. */
-  function trapFocus(e) {
-    const f = [...$('onboard').querySelectorAll('button')].filter(b => !b.disabled);
+  /* ---------- Tur Panduan (Driver.js) ----------
+     Tur menyorot bagian penting dashboard. Desktop dan tablet (lebar CONFIG.ui.slideMin ke atas) 9 langkah,
+     ponsel 6 langkah. Teks setiap langkah ada di TOUR_TEXT. */
+  const TOUR_TEXT = {
+    welcome: ['Selamat Datang', 'Dashboard ini membandingkan aksesibilitas kawasan dan kost di Kalurahan Sinduadi terhadap tujuan kampus UGM. Ikuti tur singkat ini untuk mengenal bagian-bagiannya.'],
+    faculty: ['Pilih Tujuan Kampus', 'Pilih salah satu dari 20 gerbang fakultas atau titik jemput UGM. Skor dan kelas setiap grid dihitung ulang menurut waktu tempuh ke tujuan itu.'],
+    filter: ['Saring Akomodasi', 'Saring titik kost dan penginapan menurut jenis dan rentang harga. Filter ini hanya menyaring titik, skor kawasan tidak berubah.'],
+    weights: ['Atur Bobot Kriteria', 'Geser bobot lima kriteria, lalu tekan Terapkan bobot untuk mencoba bobot Anda sendiri. Tombol Kembalikan bobot AHP memulihkan bobot penelitian.'],
+    grid: ['Baca Warna Grid', 'Warna grid menunjukkan lima kelas aksesibilitas, dari hijau tua (sangat tinggi) sampai merah bata (sangat rendah). Klik satu grid untuk melihat rincian skor tiap kriteria.'],
+    kost: ['Klik Titik Kost', 'Titik biru menandai kost dan penginapan. Klik titiknya untuk melihat foto, harga, dan rute tercepat ke tujuan yang dipilih.'],
+    summary: ['Ringkasan dan Sebaran', 'Bagian ini merangkum jumlah grid, kost, dan penginapan. Sebaran kelas menunjukkan banyaknya grid dan kost di setiap kelas aksesibilitas.'],
+    ranking: ['Peringkat Grid', 'Daftar ini mengurutkan grid dari skor tertinggi. Centang Hanya grid yang berisi kost untuk menampilkan grid yang memiliki kost saja.'],
+    panels: ['Panel dan Panduan', 'Tab Parameter dan Ringkasan di tepi peta menyembunyikan atau menampilkan panel. Tur ini bisa dibuka lagi kapan saja lewat menu Panduan.'],
+    analysis: ['Panel Analisis', 'Di bawah peta ada pengaturan bobot kriteria, ringkasan dan sebaran kelas, serta peringkat grid. Rincian grid dan kost yang dipilih juga tampil di bagian ini.'],
+    map: ['Baca Peta', 'Warna grid menunjukkan lima kelas aksesibilitas. Ketuk grid untuk rincian skor, atau ketuk titik biru untuk melihat foto, harga, dan rute kost.'],
+    again: ['Buka Panduan Lagi', 'Tur ini bisa dibuka lagi kapan saja lewat menu Panduan.']
+  };
+  // [kunci teks, elemen yang disorot, panel yang harus terbuka, sisi kotak penjelasan]
+  const TOUR_DESKTOP = [['welcome'], ['faculty', '#tourFaculty', 'left', 'right'], ['filter', '#tourFilter', 'left', 'right'],
+    ['weights', '#tourWeights', 'left', 'right'], ['grid', '.mapwrap', null, 'left'], ['kost', '.mapwrap', null, 'left'],
+    ['summary', '#tourSummary', 'right', 'left'], ['ranking', '#tourRanking', 'right', 'left'], ['panels', '#navGuide', null, 'bottom']];
+  const TOUR_MOBILE = [['welcome'], ['faculty', '#tourFaculty'], ['filter', '#tourFilter'], ['analysis', '#tourWeightsHead'], ['map', '.mapwrap'],
+    ['again', () => $('burger').offsetParent ? '#burger' : '#navGuide']];
+  // Bila lebar layar melewati batas di tengah tur, tur dilanjutkan pada langkah padanannya.
+  const TO_MOBILE = { weights: 'analysis', summary: 'analysis', ranking: 'analysis', grid: 'map', kost: 'map', panels: 'again' };
+  const TO_DESKTOP = { analysis: 'weights', map: 'grid', again: 'panels' };
+  const tourMql = matchMedia(`(min-width: ${CONFIG.ui.slideMin}px)`);
+  let tour = null, tourList = [], tourSnap = null, tourBusy = false, tourRestart = false, tourStarting = false;
+
+  function tourSteps(list) {
+    return list.map(([key, el, , side]) => {
+      const [title, description] = TOUR_TEXT[key], st = { popover: { title, description } };
+      if (el) { st.element = typeof el === 'function' ? () => document.querySelector(el()) : el; if (side) st.popover.side = side; }
+      return st;
+    });
+  }
+  // Panel yang ditunjuk langkah dibuka dulu (bila tersembunyi) sebelum sorotan dipasang.
+  async function tourPrepare(i) {
+    const item = tourList[i], panel = item && item[2];
+    if (panel && typeof Panels !== 'undefined') await Panels.open(panel);
+    // Ponsel: elemen digulir tepat ke bawah navigasi agar tidak tertutup kotak penjelasan yang menempel di bawah layar.
+    if (!tourMql.matches && item && item[1]) {
+      const el = document.querySelector(typeof item[1] === 'function' ? item[1]() : item[1]);
+      if (el && !el.closest('.nav')) {
+        const navH = document.querySelector('.nav').getBoundingClientRect().height;
+        window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - navH - 12), behavior: 'auto' });
+      }
+    }
+  }
+  async function tourGo(i) {
+    if (!tour || tourBusy || i < 0 || i >= tourList.length) return;
+    tourBusy = true;
+    try { await tourPrepare(i); if (tour) tour.moveTo(i); } finally { tourBusy = false; }
+  }
+  async function startTour(atKey) {
+    if (tour || tourStarting) return;
+    tourStarting = true;
+    try {
+      const driverFn = await loadTourLib();
+      if (current !== 'dashboard') { show('dashboard'); await transitionDone; }
+      if (typeof Dashboard !== 'undefined') await Dashboard.ready;
+      $('navLinks').classList.remove('open'); $('burger').setAttribute('aria-expanded', 'false');
+      if (typeof MapView !== 'undefined') { MapView.closeSheet(); MapView.closePopup(); }
+      if (!tourSnap && typeof Panels !== 'undefined') tourSnap = Panels.snapshot();
+      const desk = tourMql.matches, rm = reduced();
+      tourList = desk ? TOUR_DESKTOP : TOUR_MOBILE;
+      tour = driverFn({
+        steps: tourSteps(tourList), animate: !rm, smoothScroll: !rm,
+        allowClose: true, allowKeyboardControl: true, overlayClickBehavior: 'none',
+        overlayColor: '#0F2A44', overlayOpacity: 0.62, stagePadding: 6, stageRadius: 10, popoverOffset: 12,
+        disableActiveInteraction: true,   // elemen yang disorot, termasuk peta, tidak menerima klik atau seret selama tur
+        showProgress: true, progressText: '{{current}} dari {{total}}', showButtons: ['next', 'previous'],
+        nextBtnText: 'Selanjutnya', prevBtnText: 'Sebelumnya', doneBtnText: 'Selesai',
+        popoverClass: 'tour-pop' + (desk ? '' : ' tour-bottom'),
+        scrollIntoView: desk ? { block: 'center' } : false,   // di ponsel guliran diatur tourPrepare
+        onPopoverRender: pop => {
+          const skip = document.createElement('button');
+          skip.type = 'button'; skip.className = 'tour-skip'; skip.textContent = 'Lewati';
+          skip.addEventListener('click', () => { if (tour) tour.destroy(); });
+          pop.wrapper.appendChild(skip);   // di pojok kanan atas kotak (CSS), agar tombol navigasi muat dalam satu baris
+          // Ponsel mendatar: kotak ditempatkan di separuh layar yang berseberangan dengan elemen yang disorot (lihat CSS).
+          const el = tour && tour.getActiveElement(), r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
+          const elRight = !!r && r.width > 0 && r.left + r.width / 2 > innerWidth / 2;
+          pop.wrapper.classList.toggle('tour-on-left', elRight); pop.wrapper.classList.toggle('tour-on-right', !elRight);
+          requestAnimationFrame(() => pop.nextButton.focus({ preventScroll: true }));
+        },
+        onNextClick: () => { if (!tour) return; if (tour.isLastStep()) tour.destroy(); else tourGo(tour.getActiveIndex() + 1); },
+        onPrevClick: () => { if (tour) tourGo(tour.getActiveIndex() - 1); },
+        onDestroyed: () => endTour()
+      });
+      const i = atKey ? Math.max(0, tourList.findIndex(s => s[0] === atKey)) : 0;
+      await tourPrepare(i);
+      tour.drive(i);
+    } catch (e) {
+      tour = null; console.warn('[Sinduadi] Tur Panduan tidak dapat dimulai: ' + e.message);
+    } finally { tourStarting = false; }
+  }
+  /* Tur selesai atau dilewati: tandai kunjungan, kembalikan panel ke keadaan sebelum tur, fokus kembali ke peta. */
+  async function endTour() {
+    tour = null;
+    if (tourRestart) return;
+    const snap = tourSnap; tourSnap = null;
+    store.set(); guideSeen = true;
+    if (snap && typeof Panels !== 'undefined') for (const side of ['left', 'right']) if (!snap[side]) await Panels.close(side);
+    const map = $('map'); if (map) map.focus({ preventScroll: true });
+  }
+  function openGuide() { startTour(); }
+  // Fokus keyboard tetap di kotak penjelasan selama tur berjalan.
+  document.addEventListener('keydown', e => {
+    if (!tour || e.key !== 'Tab') return;
+    const pop = document.querySelector('.driver-popover'); if (!pop) return;
+    const f = [...pop.querySelectorAll('button')].filter(b => !b.disabled && b.offsetParent);
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
-    if (!$('onboard').contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+    if (!pop.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
     else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
     else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  // Pindah antara tata letak desktop dan ponsel di tengah tur: tur dibangun ulang pada langkah padanannya.
+  const onTourMode = () => {
+    if (!tour) return;
+    const key = (tourList[tour.getActiveIndex()] || [])[0], to = tourMql.matches ? (TO_DESKTOP[key] || key) : (TO_MOBILE[key] || key);
+    tourRestart = true; tour.destroy(); tourRestart = false; tour = null;
+    startTour(to);
+  };
+  tourMql.addEventListener ? tourMql.addEventListener('change', onTourMode) : tourMql.addListener(onTourMode);
+
+  /* Tur otomatis pada kunjungan pertama: setelah grid, titik akomodasi, dan skor selesai dimuat (Dashboard.ready)
+     dan transisi dari halaman awal selesai. Tanda disimpan di localStorage. Bila localStorage tidak bisa dipakai,
+     guideSeen menjaga agar tur hanya muncul sekali per sesi halaman. */
+  let guideSeen = false;
+  function autoGuide() {
+    if (guideSeen || store.get()) return;
+    const ready = typeof Dashboard !== 'undefined' ? Dashboard.ready : Promise.resolve();
+    Promise.all([ready, transitionDone])
+      .then(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))))
+      .then(() => { if (current !== 'dashboard' || guideSeen || store.get() || tour) return; guideSeen = true; startTour(); });
   }
-  function start() { store.get() ? show('dashboard') : openGuide(); }
+  function start() { show('dashboard'); }   // Panduan muncul sendiri di atas dashboard pada kunjungan pertama
 
   function build() {
     /* Halaman Tentang: empat bagian, masing-masing setinggi satu layar di desktop. Teks dari laporan, foto kost dari data/foto. */
@@ -120,7 +243,8 @@ const Pages = (() => {
     const ph = (i, cls) => { const p = (CONFIG.aboutPhotos || [])[i]; return p ? `<div class="ph${cls ? ' ' + cls : ''}"><img src="${esc(photoSrc(p.foto))}" alt="${esc('Foto ' + p.nama)}" width="800" height="600" loading="lazy" decoding="async"></div>` : ''; };
     const crit = CONFIG.criteria, tot = crit.reduce((s, c) => s + c.weight, 0);
     const pct = v => (v / tot * 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-    $('heroLegend').innerHTML = CONFIG.classes.slice().reverse().map(c => `<li><span class="sw" style="background:${c.color}"></span>${c.k} ${esc(c.label)}</li>`).join('');
+    $('heroLegend').innerHTML = CONFIG.classes.slice().reverse().map(c => `<li><span class="sw" style="background:${c.color}"></span>${c.k} ${esc(c.label)}</li>`).join('')
+      + [['akomodasi', 'Kost dan penginapan']].map(([k, t]) => `<li><span class="sw dot" style="background:${CONFIG.layers[k].color}"></span>${t}</li>`).join('');
     $('aboutBody').innerHTML = `
       <section class="ab-sec" aria-labelledby="ab1"><div class="ab-wrap ab-split">
         <div class="ab-text"><p class="eyebrow">Tentang</p><h1 id="ab1">Tentang Sinduadi Spatial</h1>
@@ -144,15 +268,35 @@ const Pages = (() => {
       <div class="faq-a" id="faq-a-${i}" role="region" aria-labelledby="faq-q-${i}" hidden><p>${esc(f[1])}</p></div></div>`).join('');
     $('faqList').addEventListener('click', faqClick);
   }
-  build(); show('welcome');
+  /* Peta beranimasi halaman awal (img/peta-awal.svg dari tools/buat_peta_awal.js). Diambil setelah halaman selesai dimuat
+     agar judul, fakta, dan tombol tampil seketika. Ruangnya sudah dipesan lewat aspect-ratio. Animasi berjalan sekali,
+     saat peta pertama kali terlihat di layar. Dengan prefers-reduced-motion, peta langsung tampil dalam kondisi akhir. */
+  function settleHeroMap() { const fig = $('heroMap'); if (fig) fig.classList.remove('anim', 'play'); }
+  // Animasi masuk teks hero juga hanya sekali: atribut data-enter dilepas saat halaman awal ditinggalkan.
+  function settleHero() { const h = document.querySelector('.hero[data-enter]'); if (h) h.removeAttribute('data-enter'); settleHeroMap(); }
+  function loadHeroMap() {
+    const fig = $('heroMap'), box = $('heroSvg'), H = CONFIG.heroMap; if (!fig || !box || !H) return;
+    box.style.aspectRatio = H.width + ' / ' + H.height;
+    [['--bd-start', H.boundaryStart], ['--bd-dur', H.boundaryDur], ['--legend-at', H.legendAt]].forEach(([k, v]) => fig.style.setProperty(k, v + 's'));
+    const go = () => fetch(H.src).then(r => r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))).then(svg => {
+      const animate = !reduced();
+      if (animate) fig.classList.add('anim');
+      box.innerHTML = svg;
+      if (!animate) return;
+      // Setelah legenda tampil, animasi dilepas dan peta tetap di kondisi akhir (tidak diputar ulang saat halaman dibuka lagi).
+      fig.querySelector('.hero-map-foot').addEventListener('animationend', settleHeroMap, { once: true });
+      const play = () => fig.classList.add('play');
+      if (!('IntersectionObserver' in window)) return play();
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.35 });
+      io.observe(box);
+    }).catch(() => { fig.classList.remove('anim'); });   // peta gagal dimuat: halaman tetap berfungsi tanpa peta
+    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+  }
+  build(); show('welcome'); loadHeroMap();
   document.addEventListener('click', e => {
     const v = e.target.closest('[data-view]'); if (v) { e.preventDefault(); return show(v.dataset.view); }
     const a = e.target.closest('[data-action]'); if (a) { e.preventDefault(); return a.dataset.action === 'start' ? start() : openGuide(); }
   });
   $('burger').onclick = () => { const o = $('navLinks').classList.toggle('open'); $('burger').setAttribute('aria-expanded', String(o)); };
-  $('obNext').onclick = () => step < SLIDES.length - 1 ? (step++, renderStep()) : closeGuide();
-  $('obBack').onclick = () => { if (step > 0) { step--; renderStep(); if (step === 0) $('obNext').focus(); } };   // tombol Kembali nonaktif di langkah 1, fokus dipindah
-  $('obSkip').onclick = closeGuide;
-  document.addEventListener('keydown', e => { if ($('onboard').hidden) return; if (e.key === 'Escape') closeGuide(); else if (e.key === 'Tab') trapFocus(e); });
-  return { show, openGuide, start };
+  return { show, openGuide, start, loadTourLib };
 })();

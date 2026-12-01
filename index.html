@@ -20,21 +20,22 @@
   <ul id="navLinks">
     <li><a href="#" data-view="dashboard">Dashboard</a></li>
     <li><a href="#" data-view="about">Tentang</a></li>
-    <li><a href="#" data-action="guide">Panduan</a></li>
+    <li><a href="#" id="navGuide" data-action="guide">Panduan</a></li>
     <li><a href="#" data-view="faq">FAQ</a></li>
   </ul>
 </nav>
 
 <main class="layout" id="dashboard">
-  <aside class="panel left">
+  <div class="dock dock-left">
+  <aside class="panel left" id="panelLeft" aria-label="Parameter analisis dan bobot kriteria">
     <section><h2>Parameter analisis</h2>
-      <label for="facultySelect">Tujuan kampus</label><select id="facultySelect"></select>
-      <label for="typeSelect">Jenis akomodasi</label><select id="typeSelect"></select>
-      <label for="priceSelect">Rentang harga</label><select id="priceSelect"></select>
+      <div id="tourFaculty" class="tour-target"><label for="facultySelect">Tujuan kampus</label><select id="facultySelect"></select></div>
+      <div id="tourFilter" class="tour-target"><label for="typeSelect">Jenis akomodasi</label><select id="typeSelect"></select>
+      <label for="priceSelect">Rentang harga</label><select id="priceSelect"></select></div>
       <p class="hint">Tujuan kampus menentukan waktu tempuh, jadi skor ikut berubah. Filter jenis dan harga hanya menyaring titik akomodasi, skor kawasan tidak berubah.</p>
     </section>
-    <section><h2>Bobot kriteria</h2>
-      <p class="hint"><span id="weightMode" class="wmode">Bobot AHP penelitian</span> Geser untuk mencoba bobot Anda sendiri. Total selalu dinormalisasi ke 100%.</p>
+    <section id="tourWeights" class="tour-target"><div id="tourWeightsHead" class="tour-target"><h2>Bobot kriteria</h2>
+      <p class="hint"><span id="weightMode" class="wmode">Bobot AHP penelitian</span> Geser untuk mencoba bobot Anda sendiri. Total selalu dinormalisasi ke 100%.</p></div>
       <div id="weights"></div>
       <button id="applyWeights" class="primary wide">Bobot sudah diterapkan</button>
       <p class="total">Total: <b id="weightTotal">100%</b> <button id="resetWeights" class="link">Kembalikan bobot AHP</button></p>
@@ -42,25 +43,30 @@
     <section><h2>Layer peta</h2><div id="layerList"></div></section>
     <details class="status" id="statusPanel"><summary>Status data <span id="statusBadge" class="badge">…</span></summary><ul id="statusList"></ul></details>
   </aside>
+  <button type="button" class="dock-tab" data-panel="left" aria-controls="panelLeft" aria-expanded="true"><span>Parameter</span><svg class="dock-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
   <section class="mapwrap"><div id="map"></div><div id="busy" class="busy" role="status" aria-live="polite">Memuat data…</div><div id="routeBar" class="routebar" hidden></div><div id="legend" class="legend"></div>
     <section id="sheet" class="sheet" role="region" aria-label="Detail" hidden><div class="sheet-bar"><span class="sheet-grip" aria-hidden="true"></span><button type="button" class="sheet-close" aria-label="Tutup detail">&times;</button></div><div class="sheet-body" id="sheetBody"></div></section></section>
-  <aside class="panel right">
-    <section><h2>Ringkasan</h2>
+  <div class="dock dock-right">
+  <aside class="panel right" id="panelRight" aria-label="Ringkasan, sebaran kelas, peringkat, dan detail">
+    <div id="tourSummary" class="tour-target"><section><h2>Ringkasan</h2>
       <div class="stats"><div><b id="gridCount">–</b><span>Grid</span></div><div><b id="accCount">–</b><span>Titik akomodasi</span></div><div><b id="kosCount">–</b><span>Kost</span></div><div><b id="inapCount">–</b><span>Penginapan</span></div></div>
       <p class="facinfo">Tujuan: <b id="facInfo">–</b></p></section>
     <section><h2>Sebaran kelas</h2><div id="classDist"></div>
-    </section>
-    <section><h2>Peringkat grid</h2><label class="chk inline"><input type="checkbox" id="onlyKos"> Hanya grid yang berisi kost</label><div id="rankingList" class="ranking"></div></section>
+    </section></div>
+    <section id="tourRanking" class="tour-target"><h2>Peringkat grid</h2><label class="chk inline"><input type="checkbox" id="onlyKos"> Hanya grid yang berisi kost</label><div id="rankingList" class="ranking"></div></section>
     <section><h2>Detail grid</h2><div id="gridDetail"></div></section>
     <section><h2>Detail akomodasi</h2><div id="kosDetail"></div></section>
   </aside>
+  <button type="button" class="dock-tab" data-panel="right" aria-controls="panelRight" aria-expanded="true"><span>Ringkasan</span><svg class="dock-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
 </main>
 
 <section class="page active" id="page-welcome" aria-labelledby="heroTitle">
   <div class="hero" data-enter>
     <div class="hero-text">
       <p class="eyebrow">SINDUADI SPATIAL · WebGIS Teknik Geodesi UGM</p>
-      <h1 id="heroTitle">Aksesibilitas kost dan penginapan di Kalurahan Sinduadi</h1>
+      <h1 id="heroTitle">Aksesibilitas Kost dan Penginapan di Kalurahan Sinduadi</h1>
       <p class="lead">Dashboard spasial untuk membandingkan kawasan tempat tinggal di sekitar kampus UGM menurut waktu tempuh ke tujuan kampus serta jarak ke halte, minimarket, dan fasilitas kesehatan melalui jaringan jalan.</p>
       <dl class="facts">
         <div><dt>grid heksagon</dt><dd>4.285</dd></div>
@@ -70,9 +76,9 @@
       <div class="cta"><button type="button" class="primary big" data-action="start">Buka dashboard</button><a href="#" class="btn-sec" data-view="about">Baca metodologi</a></div>
       <p class="loc">Kalurahan Sinduadi, Kapanewon Mlati, Kabupaten Sleman</p>
     </div>
-    <figure class="hero-map">
-      <div class="hero-map-bar"><span>Kelas aksesibilitas ke Fakultas Teknik</span><ul class="hero-legend" id="heroLegend" aria-label="Kelas aksesibilitas"></ul></div>
-      <img src="img/peta-kelas.webp" srcset="img/peta-kelas-480.webp 480w, img/peta-kelas.webp 880w" sizes="(max-width: 960px) calc(100vw - 32px), 560px" width="880" height="745" loading="lazy" alt="Peta kelas aksesibilitas 4.285 grid di Kalurahan Sinduadi untuk tujuan Fakultas Teknik. Kelas tinggi berada di timur dekat kampus, kelas rendah di barat." decoding="async">
+    <figure class="hero-map" id="heroMap">
+      <div class="hero-svg" id="heroSvg" role="img" style="aspect-ratio:880/747" aria-label="Peta Kalurahan Sinduadi: batas kalurahan, 4.285 grid heksagon berwarna kelas aksesibilitas untuk satu contoh tujuan kampus, dan titik kost dan penginapan. Kelas tinggi berada di timur dekat kampus, kelas rendah di barat."></div>
+      <div class="hero-map-foot"><ul class="hero-legend" id="heroLegend" aria-label="Kelas aksesibilitas"></ul><p class="hero-note">Contoh untuk satu tujuan. Di dashboard, pilih dari 20 tujuan kampus.</p></div>
     </figure>
   </div>
 </section>
@@ -80,13 +86,6 @@
 <section class="page" id="page-about"><div class="about" id="aboutBody"></div></section>
 <section class="page" id="page-faq"><div class="doc"><h1>FAQ</h1><p class="hint">Pertanyaan yang sering diajukan tentang Sinduadi Spatial.</p><div id="faqList" class="faq"></div></div></section>
 
-<div class="modal" id="onboard" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="obTitle">
-    <div class="ob-icon" id="obIcon"></div><p class="eyebrow" id="obStep"></p><h2 id="obTitle"></h2><p id="obText"></p>
-    <div class="dots" id="obDots"></div>
-    <div class="ob-btns"><button id="obSkip" class="link">Lewati</button><span><button id="obBack">Kembali</button><button id="obNext" class="primary">Lanjut</button></span></div>
-  </div>
-</div>
 
 <footer>Skor aksesibilitas = persentil tiap kriteria × bobot AHP (OD Matrix QNEAT3, jaringan jalan Sleman dan Kota Yogyakarta). Data: Kelompok 7 Proyek Rekayasa Geodesi-Geoinformatika UGM.</footer>
 <script src="lib/leaflet/leaflet.js" defer></script>

@@ -55,6 +55,7 @@ const MapView = (() => {
   }
   function closeSheet() { if (!sheet || sheet.hidden) return; sheet.hidden = true; sheetBody.innerHTML = ''; }
   const isSheetOpen = () => !!sheet && !sheet.hidden;
+  const closePopup = () => { if (map) map.closePopup(); };
   const classColor = k => (CONFIG.classes.find(c => c.k === k) || {}).color || '#9ca3af';
   const tip = id => { const r = scoreBy[id], c = r && CONFIG.classes.find(x => x.k === r.kelas);
     return `<b>${esc(id)}</b>${r && r.rank ? `<br>Kelas ${r.kelas} · ${esc(c.label)}<br>Skor ${r.score.toLocaleString('id-ID', { maximumFractionDigits: 1 })} · peringkat ${r.rank}` : '<br>skor tidak lengkap'}`; };
@@ -126,5 +127,8 @@ const MapView = (() => {
     el.dataset.init = '1';
   }
   const invalidate = () => { if (map) map.invalidateSize(); };
-  return { init, showBasemap, invalidate, openSheet, closeSheet, isSheetOpen, sheetMode, fit, setBoundary, setGrid, paintGrid, selectGrid, setPoints, toggle, focusGrid, openPoint, drawRoute, clearRoute, legend, icon, svg, esc, classColor, ICONS };
+  /* Tepi kiri peta bergeser dx piksel (panel kiri dibuka atau ditutup). Ukuran dihitung ulang tanpa memindah pusat,
+     lalu isi peta digeser balik agar posisi di layar tetap dan tidak melompat. */
+  const shiftLeftEdge = dx => { if (!map) return; map.invalidateSize({ pan: false }); if (dx) map.panBy([dx, 0], { animate: false }); };
+  return { init, showBasemap, invalidate, shiftLeftEdge, openSheet, closeSheet, isSheetOpen, closePopup, sheetMode, fit, setBoundary, setGrid, paintGrid, selectGrid, setPoints, toggle, focusGrid, openPoint, drawRoute, clearRoute, legend, icon, svg, esc, classColor, ICONS };
 })();

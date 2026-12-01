@@ -10,11 +10,21 @@ const CONFIG = {
   // Tampilan: batas lebar ponsel (px) untuk lembar bawah dan tata letak bertumpuk, ukuran kotak ketuk ikon (px),
   // dan zoom minimum ikon tampil penuh (di bawahnya lingkaran ikon diperkecil agar warna grid terbaca).
   // dataDelayMax: batas tunggu (ms) sebelum data diunduh, agar halaman awal dan font tampil lebih dulu.
-  ui: { mobileMax: 960, pinSize: 24, pinSizeTujuan: 28, pinFullZoom: 16, dataDelayMax: 1500, gridChunk: 600 },
+  ui: { mobileMax: 960, pinSize: 24, pinSizeTujuan: 28, pinFullZoom: 16, dataDelayMax: 1500, gridChunk: 600,
+        // Panel kiri dan kanan sebagai slide-over mulai lebar slideMin px. Di atas bothPanelsMin keduanya terbuka saat awal,
+        // di bawahnya hanya panel kiri. Lebar panel (px) dan durasi animasi (ms).
+        slideMin: 1024, bothPanelsMin: 1367, panelLeftW: 300, panelRightW: 340, panelMs: 250 },
   // Animasi (ms). Karakter "Corporate": tanpa memantul. Masuk melambat di akhir (easeOut), keluar dipercepat (easeIn).
   // Transisi halaman awal ke dashboard = pageOut*0.8 + 2*stagger + enter = 144 + 120 + 260 = 524 ms (< 600 ms).
   motion: { pageOut: 180, enter: 260, stagger: 60, shift: 12, accOpen: 240, accClose: 180,
             easeOut: 'cubic-bezier(0.2, 0, 0, 1)', easeIn: 'cubic-bezier(0.3, 0, 1, 1)' },
+  // Peta beranimasi di halaman awal, dibuat oleh tools/buat_peta_awal.js (jalankan ulang bila data grid, akomodasi, atau OD berubah).
+  // facultyName = tujuan contoh (dicari di fakultas.geojson). width dan height = ukuran viewBox SVG, dipakai untuk memesan ruang.
+  // groups = jumlah kelompok heksagon menurut jarak dari tujuan. Waktu (detik) mengatur urutan animasi, total di bawah 4 detik.
+  heroMap: { src: 'img/peta-awal.svg', facultyName: 'Fakultas Teknik', width: 880, height: 747, groups: 20,
+             boundaryStart: 0.1, boundaryDur: 1.1, hexStart: 0.7, hexSpan: 1.5, pointStart: 2.5, pointSpan: 0.5, legendAt: 3.3 },
+  // Tur Panduan memakai Driver.js (lisensi MIT) yang disimpan lokal di lib/driver/. Berkasnya baru dimuat saat tur dimulai.
+  tour: { lib: { version: '1.14.0', js: 'lib/driver/driver.js.iife.js', css: 'lib/driver/driver.css' } },
   // Foto kost untuk halaman Tentang (nilai kolom foto dan nama kost dari akomodasi.geojson).
   // Dipilih yang tanpa watermark, logo, sisa tampilan aplikasi, atau pelat nomor yang terbaca.
   aboutPhotos: [
