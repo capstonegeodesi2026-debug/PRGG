@@ -23,7 +23,7 @@ Berkas ini adalah konteks proyek untuk Claude Code. Baca seluruhnya sebelum meng
 | `js/scoring.js` | Persentil, skor, kelas. Tanpa DOM, bisa diuji di Node |
 | `js/map.js` | Leaflet: basemap, grid, titik, legenda, rute |
 | `js/app.js` | Pemuatan data, validasi, filter, ranking, detail, pop-up, rute |
-| `js/pages.js` | Halaman awal, onboarding Panduan, Tentang, FAQ |
+| `js/pages.js` | Halaman awal, tur Panduan (Driver.js), Tentang, FAQ |
 | `js/crs.js` | Konversi UTM ke lon/lat bila data diekspor ulang dalam EPSG:32749 |
 | `lib/leaflet/` | Leaflet 1.9.4 lokal |
 | `lib/driver/` | Driver.js 1.14.0 lokal (lisensi MIT, `LICENSE`) untuk tur Panduan. Hanya `driver.js.iife.js` dan `driver.css` dari paket npm. Dimuat dinamis saat tur dimulai, tidak saat halaman dibuka |
@@ -137,7 +137,7 @@ Buka `http://localhost:8000`. Lencana status harus "Data OK" dan Console tanpa e
 4. Filter fasilitas kost belum ada karena data fasilitas di dalam kost belum dikumpulkan. Jangan mengarang data.
 5. `favicon` belum ada (404 di Console).
 6. Basemap masih CARTO, harus diganti OSM.
-7. Tombol "Lanjut" di Panduan pernah tidak terlihat (teks putih di latar putih). Sudah diperbaiki sejak v5 lewat `.ob-btns button.primary:not(.link)`. Pastikan tidak muncul lagi.
+7. Tombol "Lanjut" di Panduan pernah tidak terlihat (teks putih di latar putih). Sejak revisi tur, Panduan memakai Driver.js dengan gaya `.tour-pop` di `css/style.css`. Pastikan tombol Sebelumnya, Selanjutnya, Lewati, dan Selesai tetap terbaca di semua langkah.
 8. Antarmuka masih mencampur "kos" dan "kost".
 9. `centroid_to_faculty.csv` sekitar 2,6 MB. Boleh dioptimalkan asalkan uji skor tetap lolos.
 

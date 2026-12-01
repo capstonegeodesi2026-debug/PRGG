@@ -57,11 +57,6 @@ footer{padding:5px 14px;font-size:11px;color:var(--mut);background:#E9EDF1}
 .info{border-collapse:collapse;width:100%}.info th,.info td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}.info th{width:130px;color:var(--mut);font-weight:500}
 .note{background:#fff7ed;border-left:4px solid #f97316;padding:8px 12px;border-radius:4px}
 .faq details{background:#fff;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;padding:10px 14px}.faq summary{cursor:pointer;font-weight:600}.faq p{margin:8px 0 2px;color:var(--ink)}
-.modal{position:fixed;inset:0;z-index:2000;background:#0F2A4499;display:grid;place-items:center;padding:16px}.modal[hidden]{display:none}
-.modal-card{background:var(--card);border-radius:16px;max-width:460px;width:100%;padding:26px;box-shadow:0 20px 60px #0006}.modal-card h2{font-size:22px;color:var(--forest);margin:2px 0 8px}
-.ob-icon{width:60px;height:60px;border-radius:14px;background:var(--tag-bg);display:grid;place-items:center;margin-bottom:10px}
-.dots{display:flex;gap:6px;margin:16px 0}.dots i{height:6px;flex:1;border-radius:3px;background:var(--line)}.dots i.on{background:var(--forest)}.dots i.done{background:#9DB4CC}
-.ob-btns{display:flex;justify-content:space-between;align-items:center}.ob-btns button:not(.link){padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:#fff;margin-left:6px}.ob-btns button.primary:not(.link){background:var(--primary);border-color:var(--primary);color:var(--on-primary)}.ob-btns button:disabled{opacity:.4;cursor:default}
 .link{float:none}.facinfo{margin:8px 0 0;font-size:12px;color:var(--mut)}.facinfo b{color:var(--ink)}
 .routebar{position:absolute;top:10px;left:50px;z-index:600;max-width:300px;background:#fffffff2;border-left:4px solid var(--route);border-radius:8px;padding:8px 10px;font-size:12px;box-shadow:0 2px 10px #0003}.routebar[hidden]{display:none}.routebar.warn{border-color:#f97316}.routebar .mini{margin-top:6px}.routebar small{color:var(--mut)}
 .route-btn{width:100%;margin:6px 0;padding:9px;border:0;border-radius:7px;background:var(--acc);color:#fff;font-weight:600}
@@ -108,11 +103,6 @@ footer{padding:5px 14px;font-size:11px;color:var(--mut);background:#E9EDF1}
 /* Fokus keyboard selalu terlihat */
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .nav :focus-visible{outline-color:#fff}
-/* Tombol Panduan terbaca jelas di semua langkah */
-.ob-btns button:not(.link){min-height:44px;padding:10px 16px;color:var(--ink);font-weight:600}
-.ob-btns button.primary:not(.link){color:var(--on-primary);background:var(--primary);border-color:var(--primary)}
-.ob-btns button:not(.link):disabled{opacity:1;color:var(--mut);background:var(--soft);border-color:var(--line)}
-.ob-btns .link{min-height:44px;padding:10px 4px;color:var(--forest)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 /* Atribusi OSM wajib terlihat: legenda di ponsel diletakkan di atas baris atribusi */
 @media(max-width:960px){.legend{bottom:30px}}
@@ -126,7 +116,7 @@ footer{padding:5px 14px;font-size:11px;color:var(--mut);background:#E9EDF1}
 select{border-color:var(--line-strong);color:var(--ink)}
 input[type=range],input[type=checkbox]{accent-color:var(--primary)}
 .primary:not(:disabled):hover,.route-btn:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
-.panel h2,.doc h1,.doc h2,.modal-card h2,.hero h1{color:var(--nav-bg)}
+.panel h2,.doc h1,.doc h2,.hero h1{color:var(--nav-bg)}
 .stats b{color:var(--nav-bg)}
 .leaflet-tooltip,.leaflet-popup-content{font-family:var(--font)}
 .leaflet-container a.leaflet-popup-close-button{color:var(--mut)}.leaflet-container a.leaflet-popup-close-button:hover{color:var(--ink)}
@@ -320,13 +310,6 @@ body.on-page #dashboard,body.on-page footer{visibility:hidden}
 }
 @media (prefers-reduced-motion:reduce){.layout .panel,.dock-tab,.dock-chev{transition:none!important}}
 
-/* ---- Revisi dosen: Panduan otomatis ---- */
-/* Kartu Panduan tidak pernah lebih tinggi dari layar. Isi yang panjang digulir, tombol Lewati, Kembali, Lanjut selalu terlihat. */
-.modal-card{display:flex;flex-direction:column;max-height:calc(100svh - 32px);overflow:hidden}
-.ob-body{flex:1 1 auto;min-height:0;overflow:auto}
-.modal-card .dots,.modal-card .ob-btns{flex:none}
-@media (max-width:960px){.modal-card{padding:20px}.modal-card h2{font-size:20px}#obText{font-size:15px;line-height:1.5}}
-@media (max-height:560px){.ob-icon{display:none}.modal-card{padding:16px 20px}.dots{margin:10px 0}}
 
 /* ---- Revisi dosen: peta beranimasi halaman awal (img/peta-awal.svg) ---- */
 .hero-svg{position:relative;margin:14px 16px 4px;background:var(--card)}
@@ -351,3 +334,49 @@ body.on-page #dashboard,body.on-page footer{visibility:hidden}
 }
 /* Legenda titik pada peta halaman awal */
 .hero-legend .sw.dot{width:11px;height:11px;border-radius:50%}
+
+/* ---- Revisi dosen: tur Panduan (Driver.js 1.14.0, lib/driver) ----
+   Gaya bawaan Driver.js diganti agar mengikuti palet dashboard. Lapisan gelap (z-index 10000) dan kotak penjelasan
+   berada di atas semua lapisan Leaflet, navigasi (1200), dan panel (1010). */
+.tour-target{scroll-margin-top:calc(var(--nav-h) + 12px)}
+.driver-popover.tour-pop{font-family:var(--font);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;
+  padding:18px 18px 14px;min-width:280px;max-width:340px;box-shadow:0 8px 24px #0F2A4433}
+.driver-popover.tour-pop .driver-popover-title{font:700 17px/1.3 var(--font);color:var(--nav-bg);margin:0 0 6px;padding-right:64px}
+.driver-popover.tour-pop .driver-popover-description{font:400 15px/1.55 var(--font);color:var(--ink);margin:0}
+.driver-popover.tour-pop .driver-popover-footer{margin-top:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.driver-popover.tour-pop .driver-popover-progress-text{font:600 14px/1.2 var(--font);color:var(--mut)}
+.driver-popover.tour-pop .driver-popover-navigation-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+.driver-popover.tour-pop .driver-popover-footer button{min-height:40px;padding:8px 14px;border:1px solid var(--line-strong);border-radius:7px;
+  background:var(--card);color:var(--ink);font:600 14px/1.2 var(--font);text-shadow:none;cursor:pointer}
+.driver-popover.tour-pop .driver-popover-footer button:hover{background:var(--soft)}
+.driver-popover.tour-pop .driver-popover-footer .driver-popover-next-btn{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.driver-popover.tour-pop .driver-popover-footer .driver-popover-next-btn:hover{background:var(--primary-hover);border-color:var(--primary-hover)}
+.driver-popover.tour-pop .driver-popover-footer .driver-popover-btn-disabled{opacity:1;background:var(--soft);border-color:var(--line);color:var(--mut);cursor:default}
+/* Lewati di pojok kanan atas kotak, target sentuh 44 px */
+.driver-popover.tour-pop .tour-skip{position:absolute;top:6px;right:6px;min-height:44px;min-width:44px;padding:8px 10px;border:0;background:none;color:var(--link);font:600 14px/1.2 var(--font);text-decoration:underline;cursor:pointer}
+.driver-popover.tour-pop .tour-skip:hover{color:var(--nav-bg)}
+.driver-popover.tour-pop .tour-skip:focus-visible{outline:3px solid var(--focus);outline-offset:-2px;border-radius:6px}
+.driver-popover.tour-pop .driver-popover-footer button:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* Ponsel: kotak penjelasan selalu di bawah layar, tanpa panah, tombol setinggi 44 px */
+@media (max-width:1023px){
+  .driver-popover.tour-pop.tour-bottom{position:fixed!important;top:auto!important;bottom:8px!important;left:8px!important;right:8px!important;
+    width:auto!important;max-width:none!important;min-width:0;padding:14px 16px 12px}
+  .driver-popover.tour-pop.tour-bottom .driver-popover-arrow{display:none}
+  .driver-popover.tour-pop.tour-bottom .driver-popover-footer button{min-height:44px}
+  .driver-popover.tour-pop.tour-bottom .driver-popover-title{font-size:16px}
+  .driver-popover.tour-pop.tour-bottom .driver-popover-description{font-size:14px;line-height:1.5}
+}
+/* Ponsel mendatar: kotak di bawah, pada separuh layar yang berseberangan dengan elemen yang disorot */
+@media (max-width:1023px) and (orientation:landscape) and (max-height:540px){
+  .driver-popover.tour-pop.tour-bottom{width:calc(42.5vw - 16px)!important}
+  .driver-popover.tour-pop.tour-bottom.tour-on-left{left:8px!important;right:auto!important}
+  .driver-popover.tour-pop.tour-bottom.tour-on-right{left:auto!important;right:8px!important}
+}
+/* Layar ponsel pendek: kotak penjelasan dirapatkan agar elemen yang disorot tetap terlihat */
+@media (max-width:1023px) and (max-height:700px){
+  .driver-popover.tour-pop.tour-bottom{padding:10px 12px 8px}
+  .driver-popover.tour-pop.tour-bottom .driver-popover-title{font-size:15px;margin-bottom:2px}
+  .driver-popover.tour-pop.tour-bottom .driver-popover-description{line-height:1.4}
+  .driver-popover.tour-pop.tour-bottom .driver-popover-footer{margin-top:8px}
+  .driver-popover.tour-pop.tour-bottom .tour-skip{top:0;right:2px}
+}
