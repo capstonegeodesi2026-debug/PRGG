@@ -20,7 +20,7 @@
   <ul id="navLinks">
     <li><a href="#" data-view="dashboard">Dashboard</a></li>
     <li><a href="#" data-view="about">Tentang</a></li>
-    <li><a href="#" data-action="guide">Panduan</a></li>
+    <li><a href="#" id="navGuide" data-action="guide">Panduan</a></li>
     <li><a href="#" data-view="faq">FAQ</a></li>
   </ul>
 </nav>
@@ -29,13 +29,13 @@
   <div class="dock dock-left">
   <aside class="panel left" id="panelLeft" aria-label="Parameter analisis dan bobot kriteria">
     <section><h2>Parameter analisis</h2>
-      <label for="facultySelect">Tujuan kampus</label><select id="facultySelect"></select>
-      <label for="typeSelect">Jenis akomodasi</label><select id="typeSelect"></select>
-      <label for="priceSelect">Rentang harga</label><select id="priceSelect"></select>
+      <div id="tourFaculty" class="tour-target"><label for="facultySelect">Tujuan kampus</label><select id="facultySelect"></select></div>
+      <div id="tourFilter" class="tour-target"><label for="typeSelect">Jenis akomodasi</label><select id="typeSelect"></select>
+      <label for="priceSelect">Rentang harga</label><select id="priceSelect"></select></div>
       <p class="hint">Tujuan kampus menentukan waktu tempuh, jadi skor ikut berubah. Filter jenis dan harga hanya menyaring titik akomodasi, skor kawasan tidak berubah.</p>
     </section>
-    <section><h2>Bobot kriteria</h2>
-      <p class="hint"><span id="weightMode" class="wmode">Bobot AHP penelitian</span> Geser untuk mencoba bobot Anda sendiri. Total selalu dinormalisasi ke 100%.</p>
+    <section id="tourWeights" class="tour-target"><div id="tourWeightsHead" class="tour-target"><h2>Bobot kriteria</h2>
+      <p class="hint"><span id="weightMode" class="wmode">Bobot AHP penelitian</span> Geser untuk mencoba bobot Anda sendiri. Total selalu dinormalisasi ke 100%.</p></div>
       <div id="weights"></div>
       <button id="applyWeights" class="primary wide">Bobot sudah diterapkan</button>
       <p class="total">Total: <b id="weightTotal">100%</b> <button id="resetWeights" class="link">Kembalikan bobot AHP</button></p>
@@ -49,12 +49,12 @@
     <section id="sheet" class="sheet" role="region" aria-label="Detail" hidden><div class="sheet-bar"><span class="sheet-grip" aria-hidden="true"></span><button type="button" class="sheet-close" aria-label="Tutup detail">&times;</button></div><div class="sheet-body" id="sheetBody"></div></section></section>
   <div class="dock dock-right">
   <aside class="panel right" id="panelRight" aria-label="Ringkasan, sebaran kelas, peringkat, dan detail">
-    <section><h2>Ringkasan</h2>
+    <div id="tourSummary" class="tour-target"><section><h2>Ringkasan</h2>
       <div class="stats"><div><b id="gridCount">–</b><span>Grid</span></div><div><b id="accCount">–</b><span>Titik akomodasi</span></div><div><b id="kosCount">–</b><span>Kost</span></div><div><b id="inapCount">–</b><span>Penginapan</span></div></div>
       <p class="facinfo">Tujuan: <b id="facInfo">–</b></p></section>
     <section><h2>Sebaran kelas</h2><div id="classDist"></div>
-    </section>
-    <section><h2>Peringkat grid</h2><label class="chk inline"><input type="checkbox" id="onlyKos"> Hanya grid yang berisi kost</label><div id="rankingList" class="ranking"></div></section>
+    </section></div>
+    <section id="tourRanking" class="tour-target"><h2>Peringkat grid</h2><label class="chk inline"><input type="checkbox" id="onlyKos"> Hanya grid yang berisi kost</label><div id="rankingList" class="ranking"></div></section>
     <section><h2>Detail grid</h2><div id="gridDetail"></div></section>
     <section><h2>Detail akomodasi</h2><div id="kosDetail"></div></section>
   </aside>
@@ -86,13 +86,6 @@
 <section class="page" id="page-about"><div class="about" id="aboutBody"></div></section>
 <section class="page" id="page-faq"><div class="doc"><h1>FAQ</h1><p class="hint">Pertanyaan yang sering diajukan tentang Sinduadi Spatial.</p><div id="faqList" class="faq"></div></div></section>
 
-<div class="modal" id="onboard" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="obTitle">
-    <div class="ob-body"><div class="ob-icon" id="obIcon"></div><p class="eyebrow" id="obStep"></p><h2 id="obTitle"></h2><p id="obText"></p></div>
-    <div class="dots" id="obDots"></div>
-    <div class="ob-btns"><button id="obSkip" class="link">Lewati</button><span><button id="obBack">Kembali</button><button id="obNext" class="primary">Lanjut</button></span></div>
-  </div>
-</div>
 
 <footer>Skor aksesibilitas = persentil tiap kriteria × bobot AHP (OD Matrix QNEAT3, jaringan jalan Sleman dan Kota Yogyakarta). Data: Kelompok 7 Proyek Rekayasa Geodesi-Geoinformatika UGM.</footer>
 <script src="lib/leaflet/leaflet.js" defer></script>

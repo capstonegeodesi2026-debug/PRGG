@@ -57,7 +57,10 @@ const Panels = (() => {
   // Dipakai Panduan: membuka panel bila sedang tertutup (tanpa mengubah pilihan tersimpan).
   const open = side => active() && !state[side] ? set(side, true, true) : Promise.resolve();
   const isOpen = side => !active() || state[side];
-  return { init, toggle, open, isOpen, active };
+  // Dipakai tur Panduan: menutup panel lagi dan memotret keadaan panel (tanpa mengubah pilihan tersimpan).
+  const close = side => active() && state[side] ? set(side, false, true) : Promise.resolve();
+  const snapshot = () => ({ left: state.left, right: state.right });
+  return { init, toggle, open, close, isOpen, active, snapshot };
 })();
 
 /* Tanda bahwa grid, titik akomodasi, dan skor sudah selesai dimuat dan digambar. Dipakai Panduan otomatis (pages.js). */
