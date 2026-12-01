@@ -38,7 +38,8 @@ const merc = ([lon, lat]) => [lon * Math.PI / 180, Math.log(Math.tan(Math.PI / 4
 let minx = Infinity, miny = Infinity, maxx = -Infinity, maxy = -Infinity;
 const eat = c => { const [x, y] = merc(c); minx = Math.min(minx, x); maxx = Math.max(maxx, x); miny = Math.min(miny, y); maxy = Math.max(maxy, y); };
 grid.features.forEach(f => f.geometry.coordinates[0].forEach(eat));
-const PAD = 14, W = H.width, scale = (W - 2 * PAD) / (maxx - minx), HT = Math.round((maxy - miny) * scale + 2 * PAD);
+fak.features.forEach(f => eat(f.geometry.coordinates));   // semua titik tujuan kampus selalu masuk bingkai
+const PAD = 16, W = H.width, scale = (W - 2 * PAD) / (maxx - minx), HT = Math.round((maxy - miny) * scale + 2 * PAD);
 const px = c => { const [x, y] = merc(c); return [PAD + (x - minx) * scale, PAD + (maxy - y) * scale]; };
 const r1 = v => Math.round(v * 10) / 10;
 const fmt = v => { const s = String(v); return s.replace(/^0\./, '.').replace(/^-0\./, '-.'); };
@@ -73,10 +74,10 @@ const kostSvg = Array.from({ length: waves }, (_, w) => {
   return `<g class="pt kost" style="--d:${sec(H.pointStart + 0.1 + w * H.pointSpan / waves)}">${ks.map(k => `<circle cx="${fmt(k.x)}" cy="${fmt(k.y)}" r="3.6"/>`).join('')}</g>`;
 }).join('\n');
 const others = fak.features.filter(f => f !== target).map(f => px(f.geometry.coordinates).map(r1));
-const campusSvg = `<g class="pt kampus" style="--d:${sec(H.pointStart)}">${others.map(([x, y]) => `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="2.6"/>`).join('')}</g>`;
+const campusSvg = `<g class="pt kampus" style="--d:${sec(H.pointStart)}">${others.map(([x, y]) => `<circle cx="${fmt(x)}" cy="${fmt(y)}" r="5.5"/>`).join('')}</g>`;
 // Label nama tujuan dipasang sebagai teks HTML oleh js/pages.js (data-label) agar ukurannya tetap terbaca di ponsel.
 const [fx, fy] = [r1(tx), r1(ty)], labelLeft = fx > W * 0.55;
-const ftSvg = `<g class="ft" style="--d:${sec(H.pointStart)}" data-label="${H.facultyName}" data-side="${labelLeft ? 'left' : 'right'}"><circle cx="${fmt(fx)}" cy="${fmt(fy)}" r="9"/></g>`;
+const ftSvg = `<g class="ft" style="--d:${sec(H.pointStart)}" data-label="${H.facultyName}" data-side="${labelLeft ? 'left' : 'right'}"><circle cx="${fmt(fx)}" cy="${fmt(fy)}" r="11"/></g>`;
 
 /* ---------- Tulis SVG ---------- */
 const kc = CONFIG.layers.akomodasi.color, fc = CONFIG.layers.fakultas.color;
@@ -86,7 +87,7 @@ const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${HT}" wi
 ${hexSvg}
 </g>
 <path class="bd" pathLength="1" fill="none" stroke="#0f3d24" stroke-width="2" stroke-linejoin="round" d="${bd}"/>
-<g fill="${fc}" fill-opacity=".55">${campusSvg}</g>
+<g fill="${fc}" stroke="#fff" stroke-width="1.6">${campusSvg}</g>
 <g fill="${kc}" stroke="#fff" stroke-width="1">${kostSvg}</g>
 <g fill="${fc}" stroke="#fff" stroke-width="3">${ftSvg}</g>
 </svg>

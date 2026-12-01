@@ -145,7 +145,8 @@ const Pages = (() => {
     const ph = (i, cls) => { const p = (CONFIG.aboutPhotos || [])[i]; return p ? `<div class="ph${cls ? ' ' + cls : ''}"><img src="${esc(photoSrc(p.foto))}" alt="${esc('Foto ' + p.nama)}" width="800" height="600" loading="lazy" decoding="async"></div>` : ''; };
     const crit = CONFIG.criteria, tot = crit.reduce((s, c) => s + c.weight, 0);
     const pct = v => (v / tot * 100).toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-    $('heroLegend').innerHTML = CONFIG.classes.slice().reverse().map(c => `<li><span class="sw" style="background:${c.color}"></span>${c.k} ${esc(c.label)}</li>`).join('');
+    $('heroLegend').innerHTML = CONFIG.classes.slice().reverse().map(c => `<li><span class="sw" style="background:${c.color}"></span>${c.k} ${esc(c.label)}</li>`).join('')
+      + [['fakultas', 'Tujuan kampus'], ['akomodasi', 'Kost dan penginapan']].map(([k, t]) => `<li><span class="sw dot" style="background:${CONFIG.layers[k].color}"></span>${t}</li>`).join('');
     $('aboutBody').innerHTML = `
       <section class="ab-sec" aria-labelledby="ab1"><div class="ab-wrap ab-split">
         <div class="ab-text"><p class="eyebrow">Tentang</p><h1 id="ab1">Tentang Sinduadi Spatial</h1>
