@@ -23,6 +23,8 @@ const CONFIG = {
   // groups = jumlah kelompok heksagon menurut jarak dari tujuan. Waktu (detik) mengatur urutan animasi, total di bawah 4 detik.
   heroMap: { src: 'img/peta-awal.svg', facultyName: 'Fakultas Teknik', width: 880, height: 747, groups: 20,
              boundaryStart: 0.1, boundaryDur: 1.1, hexStart: 0.7, hexSpan: 1.5, pointStart: 2.5, pointSpan: 0.5, legendAt: 3.3 },
+  // Tur Panduan memakai Driver.js (lisensi MIT) yang disimpan lokal di lib/driver/. Berkasnya baru dimuat saat tur dimulai.
+  tour: { lib: { version: '1.14.0', js: 'lib/driver/driver.js.iife.js', css: 'lib/driver/driver.css' } },
   // Foto kost untuk halaman Tentang (nilai kolom foto dan nama kost dari akomodasi.geojson).
   // Dipilih yang tanpa watermark, logo, sisa tampilan aplikasi, atau pelat nomor yang terbaca.
   aboutPhotos: [
