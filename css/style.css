@@ -319,3 +319,11 @@ body.on-page #dashboard,body.on-page footer{visibility:hidden}
   .dock-right .dock-tab[aria-expanded="false"] .dock-chev{rotate:180deg}
 }
 @media (prefers-reduced-motion:reduce){.layout .panel,.dock-tab,.dock-chev{transition:none!important}}
+
+/* ---- Revisi dosen: Panduan otomatis ---- */
+/* Kartu Panduan tidak pernah lebih tinggi dari layar. Isi yang panjang digulir, tombol Lewati, Kembali, Lanjut selalu terlihat. */
+.modal-card{display:flex;flex-direction:column;max-height:calc(100svh - 32px);overflow:hidden}
+.ob-body{flex:1 1 auto;min-height:0;overflow:auto}
+.modal-card .dots,.modal-card .ob-btns{flex:none}
+@media (max-width:960px){.modal-card{padding:20px}.modal-card h2{font-size:20px}#obText{font-size:15px;line-height:1.5}}
+@media (max-height:560px){.ob-icon{display:none}.modal-card{padding:16px 20px}.dots{margin:10px 0}}

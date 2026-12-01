@@ -60,6 +60,9 @@ const Panels = (() => {
   return { init, toggle, open, isOpen, active };
 })();
 
+/* Tanda bahwa grid, titik akomodasi, dan skor sudah selesai dimuat dan digambar. Dipakai Panduan otomatis (pages.js). */
+const Dashboard = (() => { let done; const ready = new Promise(r => { done = r; }); return { ready, markReady: () => done() }; })();
+
 (async function () {
   const $ = id => document.getElementById(id), F = CONFIG.fields, esc = MapView.esc;
   const issues = [];
@@ -369,4 +372,5 @@ const Panels = (() => {
 
   recalc(); renderStatus();
   const busy = $('busy'); busy.hidden = true; busy.textContent = 'Memproses…';   // indikator muat awal diganti menjadi indikator proses
+  Dashboard.markReady();
 })();
