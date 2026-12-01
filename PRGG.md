@@ -31,7 +31,8 @@ Berkas ini adalah konteks proyek untuk Claude Code. Baca seluruhnya sebelum meng
 | `data/od_matrix/` | `centroid_to_faculty.csv`, `centroid_to_stop.csv`, `centroid_to_mart.csv`, `centroid_to_health.csv` dipakai skor. `centroid_to_laundry.csv` dan `centroid_to_religion.csv` tidak dipakai oleh `config.js` dan tidak ada di laporan |
 | `data/routes/` | `TP-001.geojson` sampai `TP-020.geojson` dipakai. `rute_kos_fakultas.geojson` adalah sisa SIMULASI v3 dan harus dihapus |
 | `data/foto/` | Saat ini berisi 105 foto asli (sekitar 78 MB, belum dioptimasi). Lihat bagian Foto kost |
-| `tools/` | `export_data.py`, `routes.py`, `test_scoring.js`, `acuan_tahap9.csv`, `validasi_rute_vs_qneat3.csv`, `cek_id_halte.csv` |
+| `tools/` | `export_data.py`, `routes.py`, `test_scoring.js`, `acuan_tahap9.csv`, `validasi_rute_vs_qneat3.csv`, `cek_id_halte.csv`, `optimasi_foto.py`, `buat_peta_awal.js` |
+| `img/peta-awal.svg` | Peta beranimasi halaman awal, dibuat oleh `tools/buat_peta_awal.js`. Jangan diedit manual |
 | `vercel.json` | Belum ada. Opsional untuk header cache. Tidak boleh berisi build command |
 
 ## Kontrak data (jangan ubah nama kolom tanpa mengubah `config.js`)
@@ -44,6 +45,12 @@ Berkas ini adalah konteks proyek untuk Claude Code. Baca seluruhnya sebelum meng
 - `data/od_matrix/centroid_to_faculty.csv`: `origin_id,destination_id,total_cost,jarak_m`. total_cost dalam menit, 85.700 baris.
 - `data/od_matrix/centroid_to_{stop,mart,health}.csv`: fasilitas terdekat per grid, total_cost dalam meter.
 - `data/routes/TP-0xx.geojson`: rute tercepat 137 kost ke satu tujuan. Kolom `id_kos`, `faculty_id`, `waktu_menit`, `panjang_rute_m`, `jarak_terpendek_m`. Dimuat saat dibutuhkan.
+
+## Peta halaman awal
+
+- `img/peta-awal.svg` dibuat oleh `node tools/buat_peta_awal.js .` dari `data/grid.geojson`, `data/batas.geojson`, `data/akomodasi.geojson`, `data/fakultas.geojson`, dan OD Matrix, memakai `js/scoring.js` dengan bobot AHP bawaan. Tujuan contohnya Fakultas Teknik (`CONFIG.heroMap.facultyName`).
+- **Jalankan ulang `tools/buat_peta_awal.js` setiap kali data grid, akomodasi, atau OD diperbarui**, lalu commit SVG hasilnya. Bila skrip melaporkan tinggi SVG berubah, samakan `CONFIG.heroMap.height` di `js/config.js` dan `aspect-ratio` elemen `#heroSvg` di `index.html`.
+- Animasi peta (batas, grid, titik, legenda) diatur oleh `css/style.css` dan `CONFIG.heroMap`. Tanpa tile, basemap, atau jaringan jalan.
 
 ## Metode skor (JANGAN diubah tanpa persetujuan pemilik repo)
 
