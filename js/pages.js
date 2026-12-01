@@ -70,6 +70,7 @@ const Pages = (() => {
     if (animate) welcomeToDashboard(welcome);
     else { finishAll(); if (v === 'dashboard') { mapReady(); transitionDone = Promise.resolve(); } }
     if (v === 'dashboard') autoGuide();
+    if (v !== 'welcome' && prev === 'welcome') settleHero();   // animasi halaman awal hanya sekali per pemuatan halaman
   }
 
   /* ---------- Akordeon FAQ ---------- */
@@ -168,7 +169,40 @@ const Pages = (() => {
       <div class="faq-a" id="faq-a-${i}" role="region" aria-labelledby="faq-q-${i}" hidden><p>${esc(f[1])}</p></div></div>`).join('');
     $('faqList').addEventListener('click', faqClick);
   }
-  build(); show('welcome');
+  /* Peta beranimasi halaman awal (img/peta-awal.svg dari tools/buat_peta_awal.js). Diambil setelah halaman selesai dimuat
+     agar judul, fakta, dan tombol tampil seketika. Ruangnya sudah dipesan lewat aspect-ratio. Animasi berjalan sekali,
+     saat peta pertama kali terlihat di layar. Dengan prefers-reduced-motion, peta langsung tampil dalam kondisi akhir. */
+  function settleHeroMap() { const fig = $('heroMap'); if (fig) fig.classList.remove('anim', 'play'); }
+  // Animasi masuk teks hero juga hanya sekali: atribut data-enter dilepas saat halaman awal ditinggalkan.
+  function settleHero() { const h = document.querySelector('.hero[data-enter]'); if (h) h.removeAttribute('data-enter'); settleHeroMap(); }
+  function loadHeroMap() {
+    const fig = $('heroMap'), box = $('heroSvg'), H = CONFIG.heroMap; if (!fig || !box || !H) return;
+    box.style.aspectRatio = H.width + ' / ' + H.height;
+    [['--bd-start', H.boundaryStart], ['--bd-dur', H.boundaryDur], ['--legend-at', H.legendAt]].forEach(([k, v]) => fig.style.setProperty(k, v + 's'));
+    const go = () => fetch(H.src).then(r => r.ok ? r.text() : Promise.reject(new Error('HTTP ' + r.status))).then(svg => {
+      const animate = !reduced();
+      if (animate) fig.classList.add('anim');
+      box.innerHTML = svg;
+      // Label tujuan sebagai teks HTML di atas penanda (ukuran huruf tetap, tidak ikut mengecil bersama SVG).
+      const ft = box.querySelector('.ft'), dot = ft && ft.querySelector('circle'), vb = box.querySelector('svg').viewBox.baseVal;
+      if (dot && vb && vb.width) {
+        const lab = document.createElement('span');
+        lab.className = 'ft-label ' + (ft.dataset.side === 'left' ? 'to-left' : 'to-right'); lab.textContent = ft.dataset.label; lab.setAttribute('aria-hidden', 'true');
+        lab.style.left = (dot.cx.baseVal.value / vb.width * 100) + '%'; lab.style.top = (dot.cy.baseVal.value / vb.height * 100) + '%';
+        lab.style.setProperty('--d', getComputedStyle(ft).getPropertyValue('--d'));
+        box.appendChild(lab);
+      }
+      if (!animate) return;
+      // Setelah legenda tampil, animasi dilepas dan peta tetap di kondisi akhir (tidak diputar ulang saat halaman dibuka lagi).
+      fig.querySelector('.hero-map-foot').addEventListener('animationend', settleHeroMap, { once: true });
+      const play = () => fig.classList.add('play');
+      if (!('IntersectionObserver' in window)) return play();
+      const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.35 });
+      io.observe(box);
+    }).catch(() => { fig.classList.remove('anim'); });   // peta gagal dimuat: halaman tetap berfungsi tanpa peta
+    document.readyState === 'complete' ? go() : addEventListener('load', go, { once: true });
+  }
+  build(); show('welcome'); loadHeroMap();
   document.addEventListener('click', e => {
     const v = e.target.closest('[data-view]'); if (v) { e.preventDefault(); return show(v.dataset.view); }
     const a = e.target.closest('[data-action]'); if (a) { e.preventDefault(); return a.dataset.action === 'start' ? start() : openGuide(); }
