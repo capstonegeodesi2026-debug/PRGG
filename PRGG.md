@@ -26,6 +26,7 @@ Berkas ini adalah konteks proyek untuk Claude Code. Baca seluruhnya sebelum meng
 | `js/pages.js` | Halaman awal, onboarding Panduan, Tentang, FAQ |
 | `js/crs.js` | Konversi UTM ke lon/lat bila data diekspor ulang dalam EPSG:32749 |
 | `lib/leaflet/` | Leaflet 1.9.4 lokal |
+| `lib/driver/` | Driver.js 1.14.0 lokal (lisensi MIT, `LICENSE`) untuk tur Panduan. Hanya `driver.js.iife.js` dan `driver.css` dari paket npm. Dimuat dinamis saat tur dimulai, tidak saat halaman dibuka |
 | `data/grid.geojson`, `data/batas.geojson`, `data/akomodasi.geojson`, `data/fakultas.geojson` | Data utama, EPSG:4326 |
 | `data/fasum/` | `halte`, `minimarket`, `kesehatan`, `laundry`, `rumah_ibadah`, `fotokopi` (.geojson) |
 | `data/od_matrix/` | `centroid_to_faculty.csv`, `centroid_to_stop.csv`, `centroid_to_mart.csv`, `centroid_to_health.csv` dipakai skor. `centroid_to_laundry.csv` dan `centroid_to_religion.csv` tidak dipakai oleh `config.js` dan tidak ada di laporan |

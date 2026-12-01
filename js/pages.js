@@ -94,6 +94,20 @@ const Pages = (() => {
     if (open) $('faqList').querySelectorAll('.faq-q[aria-expanded="true"]').forEach(b => { if (b !== btn) setFaq(b, false); });
     setFaq(btn, open);
   }
+  /* Driver.js dimuat dinamis saat tur pertama kali dibutuhkan, tidak saat halaman dibuka (menjaga skor Performance).
+     CSS dipasang sebelum skrip. Hasilnya disimpan sehingga pustaka hanya diunduh sekali. */
+  let tourLib = null;
+  function loadTourLib() {
+    if (tourLib) return tourLib;
+    const L = CONFIG.tour.lib, add = (tag, attrs) => new Promise((ok, fail) => {
+      const el = Object.assign(document.createElement(tag), attrs); el.onload = ok; el.onerror = () => fail(new Error('Gagal memuat ' + (attrs.src || attrs.href)));
+      document.head.appendChild(el); });
+    tourLib = add('link', { rel: 'stylesheet', href: L.css })
+      .then(() => add('script', { src: L.js, async: true }))
+      .then(() => { if (!(window.driver && window.driver.js && window.driver.js.driver)) throw new Error('Driver.js tidak tersedia'); return window.driver.js.driver; })
+      .catch(e => { tourLib = null; throw e; });
+    return tourLib;
+  }
   let step = 0, busyStep = false;
   function renderStep() {
     const s = SLIDES[step];
@@ -204,5 +218,5 @@ const Pages = (() => {
   $('obBack').onclick = async () => { if (step > 0) { await goStep(step - 1); if (step === 0) $('obNext').focus(); } };   // tombol Kembali nonaktif di langkah 1, fokus dipindah
   $('obSkip').onclick = closeGuide;
   document.addEventListener('keydown', e => { if ($('onboard').hidden) return; if (e.key === 'Escape') closeGuide(); else if (e.key === 'Tab') trapFocus(e); });
-  return { show, openGuide, start };
+  return { show, openGuide, start, loadTourLib };
 })();
