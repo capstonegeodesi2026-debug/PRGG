@@ -1,6 +1,6 @@
 /* Navigasi halaman, tur Panduan (Driver.js), Tentang, dan FAQ. Dashboard tetap di bawah (peta tidak dibuat ulang). */
 const Pages = (() => {
-  const $ = id => document.getElementById(id), KEY = 'sinduadi.onboarded', R = CONFIG.research;
+  const $ = id => document.getElementById(id), KEY = 'sinduadi.tour.v2', R = CONFIG.research;
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const FAQ = [
     ['Apa itu Sinduadi Spatial?', 'Dashboard WebGIS untuk menjelajahi persebaran kost dan penginapan di Kalurahan Sinduadi serta menilai aksesibilitas kawasannya terhadap kampus UGM dan fasilitas sehari-hari.'],
