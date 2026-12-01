@@ -289,3 +289,33 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 @media (max-width:960px){.cta>*{padding:0 16px;white-space:nowrap}}
 /* Dashboard tidak tergambar selama halaman awal, Tentang, atau FAQ terbuka (kelas on-page dari pages.js) */
 body.on-page #dashboard,body.on-page footer{visibility:hidden}
+
+/* ---- Revisi dosen: panel kiri dan kanan sebagai slide-over (lebar 1024 px ke atas) ---- */
+/* Pembungkus panel tidak memengaruhi tata letak ponsel dan tablet */
+.dock{display:contents}
+.dock-tab{display:none}
+@media (min-width:1024px){
+  .layout{display:block;position:relative;overflow:hidden;--ml:var(--wl);--mr:var(--wr)}
+  .layout.l-full{--ml:0px}.layout.r-full{--mr:0px}
+  .layout>.mapwrap{position:absolute;top:0;bottom:0;left:var(--ml);right:var(--mr)}
+  /* Panel bergeser dengan properti translate (transform dipakai animasi masuk halaman) */
+  .layout .panel{position:absolute;top:0;bottom:0;z-index:1010;transition:translate var(--panel-ms,250ms) cubic-bezier(0.2,0,0,1)}
+  .layout .panel.left{left:0;width:var(--wl)}.layout .panel.right{right:0;width:var(--wr)}
+  .layout.l-closed .panel.left{translate:-100% 0}.layout.r-closed .panel.right{translate:100% 0}
+  /* Pegangan berlabel di tepi peta, ikut bergeser bersama panel */
+  .dock-tab{display:flex;flex-direction:column;align-items:center;gap:6px;position:absolute;z-index:1011;width:34px;padding:12px 0;
+    border:1px solid var(--line-strong);background:var(--card);color:var(--nav-bg);font:600 14px/1 var(--font);cursor:pointer;
+    transition:translate var(--panel-ms,250ms) cubic-bezier(0.2,0,0,1),background-color 120ms}
+  .dock-tab:hover{background:var(--soft)}
+  .dock-tab span{writing-mode:vertical-rl}
+  .dock-chev{transition:rotate var(--panel-ms,250ms) cubic-bezier(0.2,0,0,1)}
+  /* Kiri: di bawah kontrol zoom. Kanan: di sudut atas, jauh dari legenda dan atribusi di bawah */
+  .dock-left .dock-tab{left:var(--wl);top:96px;border-left:0;border-radius:0 8px 8px 0}
+  .dock-right .dock-tab{right:var(--wr);top:12px;border-right:0;border-radius:8px 0 0 8px}
+  .layout.l-closed .dock-left .dock-tab{translate:calc(-1 * var(--wl)) 0}
+  .layout.r-closed .dock-right .dock-tab{translate:var(--wr) 0}
+  /* Panah menunjuk arah gerak: kiri terbuka menunjuk ke kiri (sembunyikan), tertutup ke kanan (tampilkan) */
+  .dock-left .dock-tab[aria-expanded="true"] .dock-chev{rotate:180deg}
+  .dock-right .dock-tab[aria-expanded="false"] .dock-chev{rotate:180deg}
+}
+@media (prefers-reduced-motion:reduce){.layout .panel,.dock-tab,.dock-chev{transition:none!important}}

@@ -1,4 +1,65 @@
 /* Orkestrasi dashboard: memuat data, validasi, interaksi, ranking, rute. */
+
+/* Panel kiri dan kanan sebagai slide-over (lebar CONFIG.ui.slideMin ke atas). Di bawahnya tata letak ponsel dan tablet
+   tidak berubah. Pilihan buka atau tutup terakhir pengguna disimpan di localStorage. */
+const Panels = (() => {
+  const UI = CONFIG.ui, KEY = 'sinduadi.panels', byId = id => document.getElementById(id);
+  const ids = { left: 'panelLeft', right: 'panelRight' }, cls = { left: 'l', right: 'r' };
+  const width = side => side === 'left' ? UI.panelLeftW : UI.panelRightW;
+  const store = { get() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
+                  set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) { /* abaikan */ } } };
+  let layout, mql, state = { left: true, right: true };
+  const active = () => !!mql && mql.matches;
+  const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // Tunggu animasi translate panel selesai. Cadangan waktu bila transitionend tidak terpicu.
+  function afterSlide(el, fn) {
+    let done = false; const fin = () => { if (done) return; done = true; el.removeEventListener('transitionend', onEnd); fn(); };
+    const onEnd = e => { if (e.target === el) fin(); };
+    el.addEventListener('transitionend', onEnd); setTimeout(fin, UI.panelMs + 120);
+  }
+  function syncTab(side) {
+    const tab = layout.querySelector(`[data-panel="${side}"]`), open = state[side];
+    tab.setAttribute('aria-expanded', String(open));
+    tab.title = (open ? 'Sembunyikan' : 'Tampilkan') + ' panel ' + tab.textContent.trim();
+    byId(ids[side]).inert = active() && !open;   // panel tertutup tidak bisa dijangkau Tab
+  }
+  /* Tutup: peta langsung melebar di bawah panel, lalu panel bergeser keluar. Buka: panel bergeser masuk di atas peta,
+     setelah selesai peta menyempit. Di kedua arah map.invalidateSize dipanggil dan isi peta tidak melompat. */
+  function set(side, open, animate) {
+    if (state[side] === open) return Promise.resolve();
+    state[side] = open; syncTab(side);
+    const c = cls[side], panel = byId(ids[side]), slide = active() && animate && !reduced();
+    const shift = dx => { if (!active() || typeof MapView === 'undefined') return; MapView.shiftLeftEdge(side === 'left' ? dx : 0); };   // tepi kanan: ukuran dihitung ulang tanpa menggeser isi
+    return new Promise(resolve => {
+      if (!open) {
+        layout.classList.add(c + '-closed', c + '-full'); shift(-width(side));
+        slide ? afterSlide(panel, () => { if (active() && typeof MapView !== 'undefined') MapView.shiftLeftEdge(0); resolve(); }) : resolve();
+      } else {
+        layout.classList.remove(c + '-closed');
+        const fin = () => { if (state[side]) { layout.classList.remove(c + '-full'); shift(width(side)); } resolve(); };
+        slide ? afterSlide(panel, fin) : fin();
+      }
+    });
+  }
+  function toggle(side) { set(side, !state[side], true); store.set(state); }
+  function init() {
+    layout = byId('dashboard'); mql = matchMedia(`(min-width: ${UI.slideMin}px)`);
+    layout.style.setProperty('--wl', UI.panelLeftW + 'px'); layout.style.setProperty('--wr', UI.panelRightW + 'px');
+    layout.style.setProperty('--panel-ms', UI.panelMs + 'ms');
+    const saved = store.get();
+    state = saved && typeof saved.left === 'boolean' && typeof saved.right === 'boolean' ? saved
+      : { left: true, right: innerWidth >= UI.bothPanelsMin };
+    ['left', 'right'].forEach(side => { layout.classList.toggle(cls[side] + '-closed', !state[side]); layout.classList.toggle(cls[side] + '-full', !state[side]); syncTab(side); });
+    layout.querySelectorAll('[data-panel]').forEach(b => b.addEventListener('click', () => toggle(b.dataset.panel)));
+    const onMode = () => ['left', 'right'].forEach(syncTab);
+    mql.addEventListener ? mql.addEventListener('change', onMode) : mql.addListener(onMode);
+  }
+  // Dipakai Panduan: membuka panel bila sedang tertutup (tanpa mengubah pilihan tersimpan).
+  const open = side => active() && !state[side] ? set(side, true, true) : Promise.resolve();
+  const isOpen = side => !active() || state[side];
+  return { init, toggle, open, isOpen, active };
+})();
+
 (async function () {
   const $ = id => document.getElementById(id), F = CONFIG.fields, esc = MapView.esc;
   const issues = [];
@@ -49,6 +110,7 @@
     $('statusList').innerHTML = (issues.length ? issues.map(i => `<li class="${i.level}">${esc(i.msg)}</li>`).join('') : '') + '<li class="ok">Semua file terbaca dan ID konsisten.</li>'.repeat(e + w ? 0 : 1);
   }
 
+  Panels.init();   // keadaan panel diterapkan sebelum peta dibuat agar ukuran peta awal sudah benar
   MapView.init();
   const yieldUI = () => new Promise(r => setTimeout(r, 0));   // jeda singkat agar pemrosesan data tidak menjadi satu tugas panjang
   // Data (sekitar 4 MB sebelum kompresi) baru diunduh setelah halaman awal dan font tampil, paling lama menunggu CONFIG.ui.dataDelayMax ms,
@@ -260,7 +322,7 @@
   /* ---------- Detail akomodasi & rute ---------- */
   function selectKos(id, fly) { S.kosSel = id; resetRoute(); renderKos(); if (fly) MapView.openPoint('akomodasi', F.kosId, id);
     // Di desktop panel kanan digulir agar Detail akomodasi langsung terlihat. Di ponsel peta tetap di layar.
-    if (innerWidth >= 960) $('kosDetail').parentElement.scrollIntoView({ block: 'nearest', behavior: smooth() }); }
+    if (innerWidth >= 960 && Panels.isOpen('right')) $('kosDetail').parentElement.scrollIntoView({ block: 'nearest', behavior: smooth() }); }
   function renderKos() {
     const el = $('kosDetail'), f = S.kosById[S.kosSel];
     if (!f || !visKos().includes(f)) { el.innerHTML = '<p class="hint">Klik titik kost pada peta untuk melihat detail dan rute ke tujuan yang dipilih.</p>'; return; }
