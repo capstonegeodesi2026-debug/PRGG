@@ -331,28 +331,23 @@ body.on-page #dashboard,body.on-page footer{visibility:hidden}
 /* ---- Revisi dosen: peta beranimasi halaman awal (img/peta-awal.svg) ---- */
 .hero-svg{position:relative;margin:14px 16px 4px;background:var(--card)}
 .hero-svg svg{display:block;width:100%;height:100%}
-/* Label tujuan (HTML) di samping penanda, ukuran tetap */
-.ft-label{position:absolute;transform:translate(14px,-50%);white-space:nowrap;font-size:14px;font-weight:700;color:var(--nav-bg);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 4px #fff;pointer-events:none}
-.ft-label.to-left{transform:translate(calc(-100% - 14px),-50%)}
 .hero-map-foot{padding:6px 16px 14px;border-top:1px solid var(--line)}
 .hero-map-foot .hero-legend{margin:6px 0 4px}
 .hero-note{margin:0;font-size:14px;color:var(--mut)}
-/* Urutan: batas tergambar (Trim Paths), heksagon muncul per kelompok dari tujuan ke luar, titik muncul, lalu legenda */
-.hero-svg .hg,.hero-svg .pt>*,.hero-svg .ft>*{transform-box:fill-box;transform-origin:center}
+/* Urutan: batas tergambar (Trim Paths), heksagon muncul per kelompok dari lokasi tujuan contoh ke luar, titik kost muncul, lalu legenda */
+.hero-svg .hg,.hero-svg .pt>*{transform-box:fill-box;transform-origin:center}
 .hero-map.anim .bd{stroke-dasharray:1;stroke-dashoffset:1}
-.hero-map.anim .hg,.hero-map.anim .pt>*,.hero-map.anim .ft>*,.hero-map.anim .ft-label,.hero-map.anim .hero-map-foot{opacity:0}
+.hero-map.anim .hg,.hero-map.anim .pt>*,.hero-map.anim .hero-map-foot{opacity:0}
 .hero-map.play .bd{animation:hm-draw var(--bd-dur,1.1s) cubic-bezier(0.4,0,0.2,1) var(--bd-start,.1s) forwards}
 .hero-map.play .hg{animation:hm-pop 450ms cubic-bezier(0.2,0,0,1) var(--d) both}
-.hero-map.play .pt>*,.hero-map.play .ft>*{animation:hm-pop 350ms cubic-bezier(0.2,0,0,1) var(--d) both}
-.hero-map.play .ft-label{animation:hm-op 350ms cubic-bezier(0.2,0,0,1) calc(var(--d) + 0.15s) both}
-@keyframes hm-op{from{opacity:0}to{opacity:1}}
+.hero-map.play .pt>*{animation:hm-pop 350ms cubic-bezier(0.2,0,0,1) var(--d) both}
 .hero-map.play .hero-map-foot{animation:hm-fade 400ms cubic-bezier(0.2,0,0,1) var(--legend-at,3.3s) both}
 @keyframes hm-draw{to{stroke-dashoffset:0}}
 @keyframes hm-pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @keyframes hm-fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){
   .hero-map .bd{stroke-dasharray:none!important;stroke-dashoffset:0!important;animation:none!important}
-  .hero-map .hg,.hero-map .pt>*,.hero-map .ft>*,.hero-map .ft-label,.hero-map .hero-map-foot{opacity:1!important;animation:none!important}
+  .hero-map .hg,.hero-map .pt>*,.hero-map .hero-map-foot{opacity:1!important;animation:none!important}
 }
 /* Legenda titik pada peta halaman awal */
 .hero-legend .sw.dot{width:11px;height:11px;border-radius:50%}

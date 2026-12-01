@@ -48,7 +48,7 @@ Berkas ini adalah konteks proyek untuk Claude Code. Baca seluruhnya sebelum meng
 
 ## Peta halaman awal
 
-- `img/peta-awal.svg` dibuat oleh `node tools/buat_peta_awal.js .` dari `data/grid.geojson`, `data/batas.geojson`, `data/akomodasi.geojson`, `data/fakultas.geojson`, dan OD Matrix, memakai `js/scoring.js` dengan bobot AHP bawaan. Tujuan contohnya Fakultas Teknik (`CONFIG.heroMap.facultyName`).
+- `img/peta-awal.svg` dibuat oleh `node tools/buat_peta_awal.js .` dari `data/grid.geojson`, `data/batas.geojson`, `data/akomodasi.geojson`, `data/fakultas.geojson`, dan OD Matrix, memakai `js/scoring.js` dengan bobot AHP bawaan. Tujuan contohnya Fakultas Teknik (`CONFIG.heroMap.facultyName`). Peta hanya menampilkan batas, grid, dan titik kost dan penginapan. Titik tujuan kampus sengaja tidak digambar karena sebagian berada di luar grid dan batas administrasi.
 - **Jalankan ulang `tools/buat_peta_awal.js` setiap kali data grid, akomodasi, atau OD diperbarui**, lalu commit SVG hasilnya. Bila skrip melaporkan tinggi SVG berubah, samakan `CONFIG.heroMap.height` di `js/config.js` dan `aspect-ratio` elemen `#heroSvg` di `index.html`.
 - Animasi peta (batas, grid, titik, legenda) diatur oleh `css/style.css` dan `CONFIG.heroMap`. Tanpa tile, basemap, atau jaringan jalan.
 
