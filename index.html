@@ -26,7 +26,8 @@
 </nav>
 
 <main class="layout" id="dashboard">
-  <aside class="panel left">
+  <div class="dock dock-left">
+  <aside class="panel left" id="panelLeft" aria-label="Parameter analisis dan bobot kriteria">
     <section><h2>Parameter analisis</h2>
       <label for="facultySelect">Tujuan kampus</label><select id="facultySelect"></select>
       <label for="typeSelect">Jenis akomodasi</label><select id="typeSelect"></select>
@@ -42,9 +43,12 @@
     <section><h2>Layer peta</h2><div id="layerList"></div></section>
     <details class="status" id="statusPanel"><summary>Status data <span id="statusBadge" class="badge">…</span></summary><ul id="statusList"></ul></details>
   </aside>
+  <button type="button" class="dock-tab" data-panel="left" aria-controls="panelLeft" aria-expanded="true"><span>Parameter</span><svg class="dock-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
   <section class="mapwrap"><div id="map"></div><div id="busy" class="busy" role="status" aria-live="polite">Memuat data…</div><div id="routeBar" class="routebar" hidden></div><div id="legend" class="legend"></div>
     <section id="sheet" class="sheet" role="region" aria-label="Detail" hidden><div class="sheet-bar"><span class="sheet-grip" aria-hidden="true"></span><button type="button" class="sheet-close" aria-label="Tutup detail">&times;</button></div><div class="sheet-body" id="sheetBody"></div></section></section>
-  <aside class="panel right">
+  <div class="dock dock-right">
+  <aside class="panel right" id="panelRight" aria-label="Ringkasan, sebaran kelas, peringkat, dan detail">
     <section><h2>Ringkasan</h2>
       <div class="stats"><div><b id="gridCount">–</b><span>Grid</span></div><div><b id="accCount">–</b><span>Titik akomodasi</span></div><div><b id="kosCount">–</b><span>Kost</span></div><div><b id="inapCount">–</b><span>Penginapan</span></div></div>
       <p class="facinfo">Tujuan: <b id="facInfo">–</b></p></section>
@@ -54,6 +58,8 @@
     <section><h2>Detail grid</h2><div id="gridDetail"></div></section>
     <section><h2>Detail akomodasi</h2><div id="kosDetail"></div></section>
   </aside>
+  <button type="button" class="dock-tab" data-panel="right" aria-controls="panelRight" aria-expanded="true"><span>Ringkasan</span><svg class="dock-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+  </div>
 </main>
 
 <section class="page active" id="page-welcome" aria-labelledby="heroTitle">
